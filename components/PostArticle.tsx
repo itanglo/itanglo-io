@@ -19,7 +19,7 @@ export default function PostArticle({ post }: { post: Post }) {
           <iframe
             title={`Bandcamp player for ${post.title}`}
             src={`https://bandcamp.com/EmbeddedPlayer/album=${post.bandcampAlbumId}/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/transparent=true/`}
-            height={440}
+            height={470}
             loading="lazy"
             className="mt-8 w-full max-w-[350px] border-0"
           />
