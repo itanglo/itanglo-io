@@ -39,6 +39,13 @@ export const post = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: "bandcampAlbumId",
+      title: "Bandcamp album ID",
+      type: "string",
+      description: "The numeric album ID from Bandcamp’s player embed.",
+      validation: (rule) => rule.regex(/^\d+$/),
+    }),
+    defineField({
       name: "body",
       title: "Body",
       type: "array",
