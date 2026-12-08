@@ -19,7 +19,22 @@ export default async function PostPreview({
   searchParams: Promise<{ invalid?: string }>;
 }) {
   const token = process.env.SANITY_API_READ_TOKEN;
-  if (!token || !process.env.SANITY_PREVIEW_PASSWORD) notFound();
+  if (!token || !process.env.SANITY_PREVIEW_PASSWORD) {
+    if (process.env.VERCEL_ENV !== "preview") notFound();
+
+    const missing = [
+      !token && "SANITY_API_READ_TOKEN",
+      !process.env.SANITY_PREVIEW_PASSWORD && "SANITY_PREVIEW_PASSWORD",
+    ].filter(Boolean);
+    console.warn("Post preview configuration is missing:", missing.join(", "));
+
+    return (
+      <main className="mx-auto w-full max-w-sm">
+        <h1 className="text-2xl">Preview setup incomplete</h1>
+        <p>Check the deployment’s server logs for the missing configuration.</p>
+      </main>
+    );
+  }
 
   const { slug } = await params;
   const path = `/posts/${encodeURIComponent(slug)}/preview`;
