@@ -9,15 +9,16 @@ type PostBlock = { markDefs?: { _type?: string; href?: string }[] };
 async function getAlbumCard(post: Post) {
   if (post.category !== "Music Reviews") return null;
 
-  const albumId = (post.body as PostBlock[])
+  const href = (post.body as PostBlock[])
     .flatMap((block) => block.markDefs ?? [])
-    .filter((mark) => mark._type === "link" && typeof mark.href === "string")
-    .map((mark) => mark.href?.match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?album\/([a-zA-Z0-9]{22})\/?(?:[?#][^\s]*)?$/)?.[1])
-    .find(Boolean);
+    .find((mark) => {
+      if (mark._type !== "link" || typeof mark.href !== "string") return false;
+      const url = URL.parse(mark.href);
+      return url?.origin === "https://open.spotify.com" && !url.username && !url.password;
+    })?.href;
 
-  if (!albumId) return null;
+  if (!href) return null;
 
-  const href = "https://open.spotify.com/album/" + albumId;
   const endpoint = new URL("https://open.spotify.com/oembed");
   endpoint.searchParams.set("url", href);
   let image: string | undefined;
