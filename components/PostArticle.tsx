@@ -14,7 +14,12 @@ async function getAlbumCard(post: Post) {
     .find((mark) => {
       if (mark._type !== "link" || typeof mark.href !== "string") return false;
       const url = URL.parse(mark.href);
-      return url?.origin === "https://open.spotify.com" && !url.username && !url.password;
+      return (
+        url?.protocol === "https:" &&
+        url.host === "open.spotify.com" &&
+        !url.username &&
+        !url.password
+      );
     })?.href;
 
   if (!href) return null;
