@@ -9,32 +9,36 @@ type PostBlock = { markDefs?: { _type?: string; href?: string }[] };
 async function getAlbumCard(post: Post) {
   if (post.category !== "Music Reviews") return null;
 
-  const albumUrl = (post.body as PostBlock[])
+  const albumId = (post.body as PostBlock[])
     .flatMap((block) => block.markDefs ?? [])
-    .find((mark) =>
-      mark._type === "link" &&
-      typeof mark.href === "string" &&
-      /^https:\/\/[a-z0-9-]+\.bandcamp\.com\/album\/[a-z0-9-]+\/?(?:[?#][^\s]*)?$/i.test(mark.href)
-    )?.href;
+    .filter((mark) => mark._type === "link" && typeof mark.href === "string")
+    .map((mark) => mark.href?.match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?album\/([a-zA-Z0-9]{22})\/?(?:[?#][^\s]*)?$/)?.[1])
+    .find(Boolean);
 
-  if (!albumUrl) return null;
+  if (!albumId) return null;
 
-  const url = new URL(albumUrl);
-  const href = url.origin + url.pathname;
+  const href = "https://open.spotify.com/album/" + albumId;
+  const endpoint = new URL("https://open.spotify.com/oembed");
+  endpoint.searchParams.set("url", href);
   let image: string | undefined;
 
   try {
-    const response = await fetch(href, {
+    const response = await fetch(endpoint, {
       redirect: "error",
       signal: AbortSignal.timeout(3000),
       next: { revalidate: 3600 },
     });
     if (response.ok) {
-      const html = await response.text();
-      image = html.match(/<meta\s+property="og:image"\s+content="(https:\/\/[a-z0-9-]+\.bcbits\.com\/img\/[a-z0-9_.-]+\.(?:jpg|jpeg|png|webp))"/i)?.[1];
+      const { thumbnail_url: thumbnail } = await response.json();
+      if (
+        typeof thumbnail === "string" &&
+        /^https:\/\/(?:i\.scdn\.co|[a-z0-9-]+\.spotifycdn\.com)\/image\/[a-z0-9]+$/i.test(thumbnail)
+      ) {
+        image = thumbnail;
+      }
     }
   } catch {
-    // Keep the album link available if Bandcamp is temporarily unreachable.
+    // Keep the album link available if Spotify is temporarily unreachable.
   }
 
   return { href, image };
@@ -71,7 +75,10 @@ export default async function PostArticle({ post }: { post: Post }) {
             )}
             <div className="p-3">
               <p className="font-semibold">{post.title}</p>
-              <p className="text-link underline">View album on Bandcamp</p>
+              <span className="mt-1 flex items-center gap-2 text-link underline">
+                <Image src="/spotify-icon.svg" alt="" width={24} height={24} />
+                View album on Spotify
+              </span>
             </div>
           </a>
         )}
