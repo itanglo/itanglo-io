@@ -11,7 +11,6 @@ export type PostListItem = {
 
 export type Post = PostListItem & {
   body: unknown[];
-  bandcampAlbumId?: string;
 };
 
 export const POSTS_QUERY = `*[_type == "post" && defined(slug.current)] | order(publishedAt desc) {
@@ -30,8 +29,7 @@ export const POST_BY_SLUG_QUERY = `*[_type == "post" && slug.current == $slug][0
   author,
   publishedAt,
   category,
-  body,
-  bandcampAlbumId
+  body
 }`;
 
 export async function getPosts(): Promise<PostListItem[]> {
