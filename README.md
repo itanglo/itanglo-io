@@ -18,6 +18,5 @@ variables on the deployment used for editorial preview. Open
 `/posts/<slug>/preview` and enter the password. The public post route only reads
 published content. The preview route returns 404 when either variable is missing.
 
-For a music review, use the category **Music Reviews** and enter the numeric album
-ID from Bandcamp’s official embed code. The post displays the Bandcamp player and
-its cover art without copying the image into this repository.
+For a music review, use the category **Music Reviews** and add a Spotify album
+link to the post body. The site uses that link to display a card with the cover art.
